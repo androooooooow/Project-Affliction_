@@ -1,0 +1,46 @@
+fileFormatVersion: 2
+guid: 0e91cf36e5db989489f49f1f6d4d048e
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 0
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\glTF\Props\Medical\MED_IVPole_A.bin
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\glTF\Props\Medical\MED_IVPole_A.bin
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_chrome.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_chrome.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_rubber.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_rubber.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_steel_black.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_steel_black.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_plastic_black.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_plastic_black.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_glass_clear.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_glass_clear.png
+  reportItems: []

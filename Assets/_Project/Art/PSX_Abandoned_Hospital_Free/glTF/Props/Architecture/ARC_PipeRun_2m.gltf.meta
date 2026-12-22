@@ -1,0 +1,49 @@
+fileFormatVersion: 2
+guid: 7ab5d4cb692dc8e479d5e075dbfc021c
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 0
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\glTF\Props\Architecture\ARC_PipeRun_2m.bin
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\glTF\Props\Architecture\ARC_PipeRun_2m.bin
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_fix_white.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_fix_white.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_rust.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_rust.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_copper.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_copper.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_steel_black.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_steel_black.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_paper.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_paper.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_cable_black.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_cable_black.png
+  reportItems: []

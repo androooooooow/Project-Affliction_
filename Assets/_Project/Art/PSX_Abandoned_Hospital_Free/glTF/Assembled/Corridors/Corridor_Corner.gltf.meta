@@ -1,0 +1,67 @@
+fileFormatVersion: 2
+guid: 959dd8bd60ab2c443b30a75c35b09df6
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 0
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\glTF\Assembled\Corridors\Corridor_Corner.bin
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\glTF\Assembled\Corridors\Corridor_Corner.bin
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Cap.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Cap.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_C_Tile.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_C_Tile.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Grid.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Grid.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_C_Plenum.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_C_Plenum.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_C_Concrete.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_C_Concrete.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Frame.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Frame.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_diffuser.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_diffuser.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_F_VCT.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_F_VCT.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Steel.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Steel.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Rail.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Rail.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_W_Hall.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_W_Hall.png
+  - type: 1
+    originalUri: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Base.png
+    assetPath: Assets\_Project\Art\PSX_Abandoned_Hospital_Free\Textures\T_S_Base.png
+  reportItems: []
