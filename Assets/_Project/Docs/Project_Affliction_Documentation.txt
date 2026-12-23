@@ -1,0 +1,598 @@
+================================================================================
+PROJECT AFFLICTION — TECHNICAL & LEVEL DESIGN DOCUMENTATION
+================================================================================
+Engine Version : Unity 6000.6.11f1 (Universal Render Pipeline 17.6.0)
+Core Packages  : com.unity.inputsystem (1.20.1), com.unity.cloud.gltfast (6.22.0),
+                 com.unity.ugui (2.6.0 / TextMeshPro), com.unity.pipeline (1.2.0)
+Primary Scenes : Assets/_Project/Scenes/Menu.unity
+                 Assets/_Project/Scenes/Gameplay.unity
+Document Path  : Assets/_Project/Docs/Project_Affliction_Documentation.txt
+================================================================================
+
+
+================================================================================
+SECTION A: SUMMARY OF SCENE & LEVEL FIXES (Assets/_Project/Scenes/Gameplay.unity)
+================================================================================
+
+1. DOOR GAP FIXES & INTERACTIVE DOOR SYSTEM
+--------------------------------------------------------------------------------
+- Problem Identified:
+  Previously, single-leaf Door_Swing models (1.20m x 2.28m) were placed inside
+  4m-wide Wall_Hall_DoubleDoor openings (2.40m x 2.50m), leaving side and top
+  gaps around interior doorways, and doors were static props without frame/leaf
+  interaction scripts.
+- Resolution Applied:
+  * Migrated the entire 5-story hospital onto the native 2.0m modular grid of
+    the PSX Abandoned Hospital kit (Wall_Hall_2m, Wall_Ward_2m, Wall_Hall_Door,
+    Wall_Ward_Door, Wall_Hall_DoubleDoor, Wall_Hall_Opening).
+  * Every interior room doorway uses back-to-back 2m Wall_Hall_Door (hallway
+    side) and Wall_Ward_Door / Wall_Hall_Door (room side), which feature an
+    exact 1.20m wide x 2.30m tall centered opening.
+  * Each Door_Swing mesh (1.20m wide x 2.28m tall) is hinge-snapped at the exact
+    frame jamb (-0.40m from the 2m panel origin, centered on the shared wall
+    plane Z = 0), producing a 100% flush fit on left, right, top, and bottom
+    with zero floating space or gaps.
+  * The Main Lobby south exterior Main Exit uses a 4m Wall_Hall_DoubleDoor
+    (2.40m x 2.50m opening) fitted with two paired Door_Swing leaves scaled
+    vertically by 2.50 / 2.29 (1.0917x) so both leaves meet tightly at center
+    and sit completely flush against the 2.50m lintel.
+  * Every door frame has three exact BoxColliders (left jamb, right jamb, top
+    lintel) and every Door_Swing leaf has a fitted BoxCollider plus the new
+    DoorSwingController.cs component (36 interactive doors total across all 5
+    floors). Main Exit doors are locked (isLocked = true) to prevent leaving the
+    playable interior; all interior doors smoothly swing 95 degrees inward on
+    player proximity or when pressing E without clipping.
+
+2. SECURITY ROOM WALL HOLE SEALED
+--------------------------------------------------------------------------------
+- Problem Identified:
+  Rm_102_Security previously had a doorway/opening on its West wall adjacent to
+  Main_Lobby and the Main Exit, creating an unintended hole/gap leading toward
+  the Main Exit door.
+- Resolution Applied:
+  * Completely sealed the entire West wall of Rm_102_Security (X = 14.0m,
+    Z = 0.0m..6.0m) with back-to-back solid Wall_Hall_2m panels, solid
+    BoxColliders, and snapped vertical CornerTrims (0.22m x 3.00m x 0.22m) at
+    every perpendicular wall junction.
+  * Verified via 11 continuous physics raycasts from Main_Lobby into Security
+    (11/11 solid hits). Rm_102_Security is now 100% enclosed and accessed solely
+    through its flush North doorway from Hallway_1F.
+
+3. ROOM RESIZING TO COMPACT, AUTHENTIC HOSPITAL PROPORTIONS
+--------------------------------------------------------------------------------
+- Footprint Reduced:
+  Scaled the entire 5-story hospital down from an oversized 40m x 32m
+  (1,280 sq m/floor) layout to a tight, atmospheric 24m x 18m (432 sq m/floor)
+  footprint on a 12 x 9 grid of 2m cells (floor-to-floor vertical pitch: 3.80m;
+  3.00m interior walls + 0.70m ceiling plenum + 0.10m floor slab).
+- Compact Room Dimensions by Floor (Parented as Floor1_Hospital..Floor5_Hospital):
+  * Floor1_Hospital (Y = 0.00m — Ground & Utilities):
+      - Rm_101_Spawn        : 6m x 6m (Player rig safely at (4.20, 0.00, 3.00))
+      - Main_Lobby          : 8m x 6m (Locked Main Exit double doors + reception)
+      - Rm_102_Security     : 4m x 6m (Sealed West wall, single North door)
+      - Rm_103_Pharmacy     : 6m x 6m
+      - Rm_106_Storage      : 6m x 4m
+      - Rm_104_Generator    : 6m x 4m
+      - Rm_105_Morgue       : 8m x 6m
+      - Stairs_1F_to_2F     : 4m x 6m (NO elevators — stairs only)
+  * Floor2_Hospital (Y = 3.80m — General Patient Wards):
+      - Nurse_Station       : 8m x 4m (Central island surrounded by looping Hallway_2F)
+      - Exam_Room           : 6m x 6m
+      - Patient_Rm_201..204 : 6m x 4m each
+      - Patient_Rm_205..206 : 6m x 6m each (2-bed semi-private wards)
+      - Stairs_2F_to_3F     : 4m x 6m
+  * Floor3_Hospital (Y = 7.60m — Surgery & Recovery):
+      - Operating_Rm_A      : 6m x 6m
+      - Sterilization       : 6m x 6m
+      - Operating_Rm_B      : 6m x 6m
+      - ICU_Ward            : 8m x 6m
+      - Patient_Rm_301..304 : 6m x 4m each
+      - Stairs_3F_to_4F     : 4m x 6m
+  * Floor4_Hospital (Y = 11.40m — Research & Psychiatric):
+      - Bio_Lab             : 6m x 8m
+      - Archives            : 6m x 8m
+      - Observation         : 6m x 6m
+      - Isolation_Rm_401..404: 4m x 4m each (claustrophobic padded-cell scale)
+      - Stairs_4F_to_5F     : 4m x 6m
+  * Floor5_Hospital (Y = 15.20m — Administration & Restricted):
+      - Director_Office     : 6m x 6m
+      - Server_Room         : 6m x 6m
+      - Record_Vault        : 6m x 6m
+      - VIP_Patient_Rm_501  : 6m x 6m
+      - VIP_Patient_Rm_502  : 6m x 6m
+      - Stairs_5F_Landing   : 4m x 6m (Top arrival + safety guardrails, closed roof)
+
+4. WHEELCHAIR-ACCESSIBLE STAIRWELLS, 3D SIGNAGE & HORROR LIGHTING
+--------------------------------------------------------------------------------
+- Stacked Dogleg Stairwells (1F -> 2F -> 3F -> 4F -> 5F):
+  Two 1.78m-wide flights per floor connected by a 3.76m x 1.58m mid-landing.
+  Visual concrete steps have colliders removed and are replaced by continuous
+  sloped BoxCollider ramps (~25.4 deg slope, well within CharacterController's
+  45 deg slopeLimit), enabling smooth climbing for both walking and wheelchair
+  characters. Inter-floor 0.80m ceiling plenum bands are sealed with fascia
+  beams on all four shaft walls.
+- 3D TextMeshPro Room & Floor Signs (57 total):
+  Every room has a world-space TextMeshPro sign mounted on a dark wall plaque
+  (M_Hospital_SignPlaque.mat) above its exterior hallway doorway, plus
+  "1ST FLOOR" through "5TH FLOOR" signs on stair landing and arrival walls.
+- Dim & Flickering Horror Lighting (55 Point Lights total):
+  Directional Light disabled; ambient light lowered to dark greenish trilight
+  with subtle exponential horror fog. 22 lights (40.0%) run FlickeringLight.cs
+  in FaultyFluorescent mode, 15 run in SteadyDim mode, and only 10 key hallway
+  lights (2 per floor, Low shadow resolution) cast soft shadows while all minor
+  room lights have Shadows set to None to eliminate shadow atlas warnings.
+
+5. ROOM FURNISHING LAYOUT (362 PROPS FROM PSX_Abandoned_Hospital_Free)
+--------------------------------------------------------------------------------
+All furniture is snapped flush to floor elevation (auto-correcting negative mesh
+offsets such as MED_Wheelchair's -0.02m min Y), fitted with local-aligned
+BoxColliders on solid obstacles, and arranged to preserve clear >=1.2m pathways:
+- Patient Rooms (Rm 101, 201-206, 301-304, VIP 501-502):
+  1-2 hospital beds (MED_Bed_A/B), pillows (PRP_Pillow_A), bedside nightstands
+  (MED_BedsideCabinet_A/B), overbed tables (MED_OverbedTable_A), IV drip stands
+  (MED_IVPole_A), privacy curtains (FIX_Curtain_A), guest chairs (FUR_ChairGuest_A),
+  trash bins (PRP_Bin_A), overbed lights (FIX_OverbedLight_A), wall charts/
+  clipboards (PRP_Poster_A), radiators (FIX_Radiator), and occasional wheelchairs.
+- Security Room (Rm 102):
+  Wood desk, dual glowing green CRT/LCD monitor setup, security console, two
+  chairs (FUR_ChairGuest_A/B), metal filing cabinets, wall shelf, wall clock
+  (FIX_WallClock), map chart, clipboard paper (OFF_Paper_A), and trash bin.
+- Pharmacy (Rm 103) & Storage (Rm 106):
+  Metal shelving units, wood pharmacy counter, medicine cabinet, wooden crates,
+  stacked drug/cardboard boxes (DEB_Cardboard), paperwork (OFF_Paper_B), wood
+  planks (DEB_WoodPlank), chair, and trash bins.
+- Operating Rooms (A & B) & Sterilization:
+  Central surgical tables (MED_Stretcher_A), overhead surgical lamp fixtures,
+  twin IV poles, instrument tray carts (MED_OverbedTable_A), vital-sign monitor
+  carts, supply cabinets, autoclaves, prep benches, clocks, and bio-bins.
+- Central Nurse Station (2F):
+  U-shaped central reception counter, dual nurse chairs, paperwork piles
+  (OFF_Paper_A/B), filing cabinets, rolling medical cart, clock, chart, and bin.
+- Morgue (Rm 105):
+  3 autopsy tables / rolling gurneys (MED_Stretcher_A/B), stainless body
+  refrigeration locker bank, autopsy sink counter, instrument cart, overhead
+  piping (ARC_PipeRun_2m), and bio-bin.
+- Additional Rooms:
+  Main Lobby (reception desk, FUR_BeamSeating_3 waiting bench, wheelchair,
+  FIX_ExitSign, clock), Generator (main generator unit, switchboard, pipes,
+  radiator), Exam Room (exam table, privacy curtain, IV pole, cabinet, anatomy
+  poster), ICU Ward (3 beds separated by privacy curtains, IV poles, monitor
+  stands), Bio Lab (lab benches, specimen table, chemical cabinet, notes),
+  Archives (shelving rows, archive boxes, scattered papers), Observation
+  (console desk, monitor, chairs, wheelchair), Isolation 401-404 (sparse
+  MED_Bed_C, pillow, plush toy in 403, wheelchair in 404), Director Office
+  (executive desk, bookshelf, executive & guest chairs, dossier, clock), Server
+  Room (6 dark server racks with emissive green LED strips), Record Vault
+  (vault shelving racks, heavy safe, archive boxes).
+
+
+================================================================================
+SECTION B: SCRIPTS BREAKDOWN (HOW ALL 14 C# SCRIPTS IN THE PROJECT WERE BUILT)
+================================================================================
+
+Note on Script Architecture:
+All scripts use explicit namespaces (ProjectAffliction.Environment,
+ProjectAffliction.Player, ProjectAffliction.MainMenu, ProjectAffliction.UI),
+serialized private fields for Inspector configuration, and Unity's New Input
+System (com.unity.inputsystem).
+(Note: PlayerAfflictionController and WheelchairAnimator are not yet present in
+this codebase; character movement and runtime character spawning are currently
+handled by PlayerMovement.cs and PlayerCharacterSpawner.cs.)
+
+--------------------------------------------------------------------------------
+1. ENVIRONMENT SCRIPTS (Assets/Scripts/Environment/)
+--------------------------------------------------------------------------------
+
+[1] FlickeringLight.cs
+  Path      : Assets/Scripts/Environment/FlickeringLight.cs
+  Namespace : ProjectAffliction.Environment
+  Requires  : [RequireComponent(typeof(Light))], [DisallowMultipleComponent]
+  Purpose   : Drives horror interior lighting in two selectable modes:
+              SteadyDim (constant low eerie intensity) and FaultyFluorescent
+              (erratic fluorescent tube flicker, dips, and brief blackouts).
+  Key Fields:
+    - mode (LightBehaviorMode: SteadyDim | FaultyFluorescent)
+    - steadyIntensity (float)
+    - minIntensity, maxIntensity (float)
+    - flickerSpeed (float, 0.5..40)
+    - blackoutChance, dipChance (float, 0..0.8)
+    - minBlackoutDuration, maxBlackoutDuration (float)
+    - responseSharpness (float, exponential smoothing rate)
+  Key Methods:
+    - Awake() / OnEnable(): Caches Light, assigns random Perlin noise seed so
+      adjacent lights never synchronize, and initializes state.
+    - Update(): Applies steadyIntensity or advances _stateTimer, blending
+      Perlin noise buzz toward blackout, dip, or normal tube output.
+    - ChooseNextFluorescentState(): Randomly picks blackout, sharp dip, or
+      briefly stable hold intervals scaled by flickerSpeed.
+    - OnValidate(): Clamps maxIntensity >= minIntensity and blackout durations.
+  Unity Wiring:
+    Attached directly to Point Light GameObjects under Floor1..5/Lights_*F.
+
+[2] DoorSwingController.cs
+  Path      : Assets/Scripts/Environment/DoorSwingController.cs
+  Namespace : ProjectAffliction.Environment
+  Purpose   : Hinge-based smooth door rotation controller for single and paired
+              double Door_Swing meshes. Supports manual E-key toggle, proximity
+              auto-open/auto-close, locked exit doors, and anti-clipping
+              collider handling while swinging.
+  Key Fields:
+    - startOpen, isLocked (bool)
+    - openAngle (float, default 95 deg), swingDirection (+1/-1), swingSpeed
+    - allowManualToggleWithE (bool), interactDistance (2.6m)
+    - autoOpenOnApproach (bool), autoOpenDistance (1.85m), autoCloseDelay (4s)
+    - pairedDoor (DoorSwingController, optional twin leaf for double doors)
+  Key Methods:
+    - Awake(): Stores _closedLocalRotation, caches BoxCollider, sets initial angle.
+    - Update(): Checks horizontal distance & vertical floor match (<= 2.2m) to
+      Player; reads Keyboard.current.eKey.wasPressedThisFrame or triggers
+      proximity auto-open. Temporarily sets BoxCollider.isTrigger = true while
+      the door is actively sweeping (> 2 deg from target) so walking and
+      wheelchair players never snag or clip.
+    - SetOpen(bool open, bool syncPair): Updates target angle and syncs twin
+      leaf on double doors.
+  Unity Wiring:
+    Attached directly to each Door_Swing instance under Floor1..5/Doors_*F with
+    a fitted BoxCollider on the door leaf.
+
+--------------------------------------------------------------------------------
+2. PLAYER SCRIPTS (Assets/Scripts/Player/ & Assets/_Project/Scripts/Player/)
+--------------------------------------------------------------------------------
+
+[3] PlayerMovement.cs
+  Path      : Assets/Scripts/Player/PlayerMovement.cs
+  Namespace : ProjectAffliction.Player
+  Requires  : [RequireComponent(typeof(CharacterController))]
+  Purpose   : Active playable movement and camera controller in Gameplay.unity.
+              Handles WASD/Arrow walking, Left Shift sprinting, gravity, mouse
+              look with locked Z-roll, V-key First/Third-Person camera toggle,
+              and anti-clipping camera SphereCast collision avoidance.
+  Key Fields:
+    - cameraPivot, cameraTransform (Transform), characterSpawner
+    - walkSpeed (4.2), sprintSpeed (6.8), acceleration (14), gravity (-19.62)
+    - mouseSensitivity (0.20, overridden by PlayerPrefs "Settings_MouseSensitivity")
+    - minPitch (-28), maxPitch (52)
+    - startInThirdPerson (true), thirdPersonOffset (0, 0.22, -2.20),
+      firstPersonOffset (0, 0.08, 0.12), cameraCollisionRadius (0.24),
+      hideModelDistance (0.80)
+  Key Methods:
+    - Start(): Loads saved mouse sensitivity, locks cursor, aligns yaw/pitch.
+    - HandleCursorAndViewToggle(): Escape unlocks cursor; left-click re-locks;
+      V toggles Third-Person <-> First-Person and hides/shows character model.
+    - HandleMouseLook(): Reads Mouse.current.delta, clamps pitch, locks Z = 0.
+    - HandleMovement(): Computes camera-relative XZ movement, applies gravity,
+      moves CharacterController.
+    - UpdateCameraPosition() (LateUpdate): Uses Physics.SphereCastNonAlloc from
+      CameraPivot ignoring Player child colliders so walls/ceilings immediately
+      pull the camera inward without 1-frame wall flashes; auto-hides the
+      character mesh if forced closer than hideModelDistance.
+  Unity Wiring:
+    Attached to root Player GameObject in Gameplay.unity alongside
+    CharacterController (radius=0.35, height=1.8, slopeLimit=45, stepOffset=0.3)
+    and PlayerCharacterSpawner.
+
+[4] PlayerCharacterSpawner.cs
+  Path      : Assets/Scripts/Player/PlayerCharacterSpawner.cs
+  Namespace : ProjectAffliction.Player
+  Purpose   : Reads PlayerPrefs key "SelectedCharacterIndex" on Start() and
+              dynamically instantiates the matching .glb character model under
+              Player/ModelRoot, normalizing height, centering XZ, grounding feet
+              at local Y = 0, stripping model colliders, and applying per-model
+              yaw alignment.
+  Key Fields:
+    - SelectedCharacterPrefKey = "SelectedCharacterIndex"
+    - characterPrefabs (GameObject[4] referencing the 4 .glb assets)
+    - modelYawOffsets (float[4] = { 90, 0, 0, 270 })
+    - modelRoot (Transform), targetHeight (1.75m), fallbackCharacterIndex (0)
+  Key Methods:
+    - Start(): Reads SelectedCharacterIndex and calls SpawnCharacter().
+    - SpawnCharacter(int index): Instantiates .glb prefab, strips any child
+      colliders, measures combined Renderer bounds, scales uniformly by
+      targetHeight / bounds.size.y, and shifts worldOffset so feet sit at Y = 0.
+    - SetModelVisible(bool visible): Toggles Renderer.enabled on all child
+      renderers (called by PlayerMovement in First-Person or tight corners).
+  Unity Wiring:
+    Attached to Player GameObject in Gameplay.unity; referenced by PlayerMovement.
+
+[5] FirstPersonController.cs
+  Path      : Assets/_Project/Scripts/Player/FirstPersonController.cs
+  Namespace : ProjectAffliction.Player
+  Requires  : [RequireComponent(typeof(CharacterController))]
+  Purpose   : Alternative standalone first-person controller wired to the
+              project-wide InputSystem_Actions asset ("Player" action map: Move,
+              Look, Sprint, Jump, Crouch) with toggle/hold crouch and ceiling
+              OverlapCapsule headroom checking.
+  Key Fields:
+    - inputActions (InputActionAsset), actionMapName ("Player"), cameraPivot
+    - walkSpeed (4.0), sprintSpeed (6.5), crouchSpeed (2.2), jumpHeight (1.2)
+    - standingHeight (1.8), crouchingHeight (1.1), toggleCrouch (true)
+  Key Methods:
+    - BindInputActions(): Resolves Move/Look/Sprint/Jump/Crouch InputActions.
+    - HandleLook() / HandleCrouch() / HandleMovement() / CanStandUp().
+  Unity Wiring:
+    Available reusable player controller component (Gameplay.unity currently
+    uses PlayerMovement.cs for dual Third/First-Person support).
+
+--------------------------------------------------------------------------------
+3. MAIN MENU & UI SCRIPTS (Assets/Scripts/UI/ & Assets/_Project/Scripts/UI/)
+--------------------------------------------------------------------------------
+
+[6] MainMenuManager.cs
+  Path      : Assets/Scripts/UI/MainMenuManager.cs
+  Namespace : ProjectAffliction.MainMenu
+  Purpose   : Central navigation coordinator for the 6 Main Menu UI panels
+              (Home, CharacterSelect, MultiplayerLobby, Shop, TopUp, Settings)
+              and toggles the 3D CharacterPreviewStage GameObject.
+  Key Fields:
+    - panelHome, panelCharacterSelect, panelMultiplayerLobby, panelShop,
+      panelTopUp, panelSettings (GameObject)
+    - characterPreviewStage (GameObject), characterSelectController,
+      shopUIController
+  Key Methods:
+    - Start(): Unlocks cursor, resets Time.timeScale = 1, opens Panel_Home.
+    - ShowHomePanel(), ShowCharacterSelectPanel(), ShowMultiplayerLobbyPanel(),
+      ShowShopPanel(), ShowTopUpPanel(), ShowSettingsPanel().
+  Unity Wiring:
+    Wired to UI Button OnClick() Inspector events in Menu.unity.
+
+[7] CharacterSelectController.cs
+  Path      : Assets/Scripts/UI/CharacterSelectController.cs
+  Namespace : ProjectAffliction.MainMenu
+  Purpose   : Switches between the 4 live 3D character preview models on the
+              turntable, updates dossier text and slot highlights, persists
+              "SelectedCharacterIndex" to PlayerPrefs, and loads Gameplay.unity.
+  Key Fields:
+    - SelectedCharacterPrefKey = "SelectedCharacterIndex"
+    - gameplaySceneName ("Gameplay")
+    - characterModels (GameObject[4]), turntable (CharacterTurntable)
+    - characterNames / characterDescriptions (Subject 01 Deaf, Subject 02
+      Wheelchair, Subject 03 Mute, Subject 04 Blind)
+    - characterNameText, characterInfoText, selectionIndexText, statusText,
+      slotHighlights (Image[])
+  Key Methods:
+    - SelectCharacter(int index), SelectNextCharacter(), SelectPreviousCharacter()
+    - StartGame(): Saves PlayerPrefs and invokes SceneManager.LoadScene("Gameplay").
+    - RefreshPreview(): Activates only the selected preview model and refreshes UI.
+  Unity Wiring:
+    Wired to Previous/Next, Character Slot, and Start Game Button OnClick() events.
+
+[8] CharacterTurntable.cs
+  Path      : Assets/Scripts/UI/CharacterTurntable.cs
+  Namespace : ProjectAffliction.MainMenu
+  Purpose   : Continuously rotates the 3D character preview pedestal around its
+              local Y-axis using unscaledDeltaTime for menu inspection.
+  Key Fields: rotationSpeed (22 deg/sec), autoRotate (true).
+  Key Methods: Update(), ResetRotation() (called when switching characters).
+  Unity Wiring: Attached to the 3D turntable pivot under CharacterPreviewStage.
+
+[9] LobbyUIController.cs
+  Path      : Assets/Scripts/UI/LobbyUIController.cs
+  Namespace : ProjectAffliction.MainMenu
+  Purpose   : Mock Multiplayer Lobby UI supporting 6-character alphanumeric room
+              code generation, code joining, 4 survivor slot displays, Ready
+              state toggle, and launching into Gameplay.unity.
+  Key Fields:
+    - gameplaySceneName ("Gameplay"), roomCodeDisplayText, joinCodeInputField,
+      playerSlotTexts (TextMeshProUGUI[4]), readyButtonLabel, statusText.
+  Key Methods:
+    - OnCreateRoomClicked(), OnJoinRoomClicked(), OnToggleReadyClicked(),
+      OnStartMatchClicked(), RefreshLobbyUI(), GenerateRoomCode(int length).
+  Unity Wiring: Wired to Multiplayer Lobby panel buttons in Menu.unity.
+
+[10] SettingsUIController.cs
+  Path      : Assets/Scripts/UI/SettingsUIController.cs
+  Namespace : ProjectAffliction.MainMenu
+  Purpose   : Controls Master Volume (AudioListener.volume), Mouse Sensitivity,
+              and Fullscreen display mode, saving values to PlayerPrefs so
+              Gameplay.unity reads them automatically.
+  Key Fields:
+    - Pref keys: "Settings_MasterVolume", "Settings_MouseSensitivity",
+      "Settings_Fullscreen".
+    - masterVolumeSlider, mouseSensitivitySlider, fullscreenToggle, value labels.
+  Key Methods:
+    - LoadAndApplySettings(), OnMasterVolumeChanged(float),
+      OnMouseSensitivityChanged(float), OnFullscreenToggled(bool).
+  Unity Wiring:
+    Wired to UI Slider OnValueChanged(float) and Toggle OnValueChanged(bool)
+    events on Panel_Settings in Menu.unity.
+
+[11] ShopUIController.cs
+  Path      : Assets/Scripts/UI/ShopUIController.cs
+  Namespace : ProjectAffliction.MainMenu
+  Purpose   : Mock in-game Shop and Top-Up currency system ("SHARDS") with
+              PlayerPrefs persistence for currency balance and owned unlocks
+              (Rusted Flashlight, Bloodied Scrubs, Ward Master Keychain).
+  Key Fields:
+    - Pref keys: "PlayerCurrencyBalance", "ShopItemOwned_<index>".
+    - startingCurrency (300), itemNames[], itemPrices[], itemBuyButtons[],
+      itemBuyButtonLabels[], balance & status TMP labels.
+  Key Methods:
+    - BuyItem(int itemIndex), AddCurrencyPack(int amount), RefreshUI().
+  Unity Wiring:
+    Wired to Shop Buy buttons and Top-Up pack buttons in Menu.unity.
+
+[12] MainMenuController.cs
+  Path      : Assets/_Project/Scripts/UI/MainMenuController.cs
+  Namespace : ProjectAffliction.UI
+  Purpose   : Earlier standalone single-panel Main Menu button controller with
+              fading status coroutine feedback (superseded by MainMenuManager.cs
+              for the multi-panel menu flow).
+  Key Methods:
+    - OnSinglePlayerClicked(), OnMultiplayerClicked(), OnSettingsClicked(),
+      OnShopsClicked(), ShowStatusRoutine(string).
+
+[13] MenuAtmosphereEffect.cs
+  Path      : Assets/_Project/Scripts/UI/MenuAtmosphereEffect.cs
+  Namespace : ProjectAffliction.UI
+  Purpose   : Adds subtle horror ambience to Menu.unity via gentle sinusoidal
+              camera breathing sway (position + pitch/yaw) and Perlin-noise
+              fluorescent light flicker on the menu scene light.
+  Key Fields:
+    - targetCamera, swayPositionAmount (0.014), swayRotationAmount (0.22),
+      swayFrequency (0.42), flickeringLight, flickerChancePerSecond (0.35).
+
+[14] MenuButtonEffect.cs
+  Path      : Assets/_Project/Scripts/UI/MenuButtonEffect.cs
+  Namespace : ProjectAffliction.UI
+  Requires  : [RequireComponent(typeof(UnityEngine.UI.Button))]
+  Purpose   : Implements IPointerEnter/Exit/Down/Up and ISelect/Deselect
+              handlers for smooth horror-styled button hover feedback (crimson
+              color blend, 16px right slide, 1.03x scale, left accent bar fade).
+
+
+================================================================================
+SECTION C: 3D MODELS & ASSET INTEGRATION (HOW MODELS WERE SET UP)
+================================================================================
+
+1. PLAYABLE CHARACTER MODELS (.GLB IMPORT VIA glTFast)
+--------------------------------------------------------------------------------
+- Package Support:
+  Unity does not import binary glTF (.glb) files natively out of the box.
+  The project installs Unity's official glTFast package in Packages/manifest.json:
+      "com.unity.cloud.gltfast": "6.22.0"
+  glTFast registers a ScriptedImporter for .glb/.gltf files so Unity imports
+  each .glb directly into a prefab-like GameObject hierarchy with URP-compatible
+  PBR materials and embedded textures.
+
+- The 4 Playable Character .glb Assets (Assets/_Project/Characters Model/):
+  Index 0 — SUBJECT 01 (DEAF)       : 13e46826-95f0-4f44-8e99-fb68f90b3d89.glb
+                                      (yawOffset = 90 deg)
+  Index 1 — SUBJECT 02 (WHEELCHAIR) : 797dd891-ea44-422a-9096-4701f90435c9.glb
+                                      (yawOffset = 0 deg)
+  Index 2 — SUBJECT 03 (MUTE)       : 7f42ffb2-d140-4013-973a-986aec60d2b5.glb
+                                      (yawOffset = 0 deg)
+  Index 3 — SUBJECT 04 (BLIND)      : 9780c0ae-dca4-424e-95fb-843e1f2e7bf2.glb
+                                      (yawOffset = 270 deg)
+
+- Scale, Height, Pivot & Rotation Normalization (PlayerCharacterSpawner.cs):
+  Because externally generated .glb models can arrive with inconsistent export
+  scales, off-center origins, or differing forward axes:
+  1) Instantiation: SpawnCharacter() instantiates the selected .glb under
+     Player/ModelRoot at localPosition (0, 0, 0) and localScale (1, 1, 1).
+  2) Forward Axis Alignment: Applies modelYawOffsets[index] around the Y-axis
+     ({90, 0, 0, 270} deg) so every character strictly faces forward (+Z).
+  3) Collider Stripping: Destroys any imported mesh colliders on the visual
+     character so physics collision is controlled cleanly by the Player's
+     CharacterController capsule (radius = 0.35m, height = 1.80m).
+  4) Pure Height-Based Scaling: Calculates combined world Renderer.bounds across
+     all sub-meshes and scales uniformly by (targetHeight / rawBounds.size.y)
+     where targetHeight = 1.75m. Scaling purely by Y height ensures wide props
+     (such as the wheelchair or blind cane) do not shrink the character.
+  5) Pivot & Foot Grounding: Re-measures scaledBounds and shifts the instance by
+     (rootPos.x - scaledBounds.center.x, rootPos.y - scaledBounds.min.y,
+      rootPos.z - scaledBounds.center.z) so the model is centered horizontally
+     inside the capsule and its lowest point (feet/wheels) touches Y = 0.00m.
+
+- Dynamic Runtime Spawning via PlayerPrefs:
+  1) In Menu.unity, CharacterSelectController displays all 4 .glb previews on
+     the rotating CharacterTurntable. Clicking a character or Start Game writes
+     the chosen index (0..3) to PlayerPrefs under key "SelectedCharacterIndex"
+     and calls PlayerPrefs.Save(), then loads Gameplay.unity.
+  2) When Gameplay.unity starts, PlayerCharacterSpawner.Start() reads
+     PlayerPrefs.GetInt("SelectedCharacterIndex", fallbackCharacterIndex) and
+     spawns & normalizes that exact .glb inside Rm_101_Spawn.
+  3) Pressing V during gameplay lets PlayerMovement toggle between Third-Person
+     and First-Person, calling PlayerCharacterSpawner.SetModelVisible(bool) so
+     the character mesh hides cleanly in First-Person or tight wall collisions.
+
+2. MODULAR PSX ABANDONED HOSPITAL KIT & FURNITURE SETUP
+--------------------------------------------------------------------------------
+- Asset Source:
+  Assets/_Project/Art/PSX_Abandoned_Hospital_Free/OBJ/
+  (OBJ exports are pre-aligned Y-up in real-world metres with all .mtl textures
+  resolved against Assets/_Project/Art/PSX_Abandoned_Hospital_Free/Textures/.)
+
+- Architectural Assembly Rules:
+  * Grid & Dimensions: 2.0m horizontal grid, 3.0m wall height, 0.70m ceiling
+    plenum, 0.10m floor slab (3.80m total floor-to-floor pitch).
+  * Back-to-Back Inward Walls: Every interior partition consists of two 0.11m-
+    thick wall panels placed back-to-back (one facing inward into Room A, one
+    facing inward into Room B). This guarantees zero coplanar z-fighting, allows
+    corridors (Wall_Hall_2m) and patient wards (Wall_Ward_2m) to display distinct
+    finishes, and keeps all textured faces strictly pointing inward.
+  * Corner Sealing: Vertical 0.22m x 3.00m x 0.22m concrete corner trims
+    (CornerTrims) are generated at every perpendicular wall junction to prevent
+    any thin-edge seams or light leaks.
+  * Colliders:
+      - Solid walls: exact 2.00m x 3.00m x 0.11m BoxColliders.
+      - Door frames: 3-piece BoxColliders (left jamb, right jamb, top lintel).
+      - Door leaves: fitted BoxColliders managed by DoorSwingController.
+      - Floors & Ceilings: 2m x 2m BoxColliders (CeilingColliders at baseY+3.10m
+        block the third-person SphereCast camera from clipping into upper floors).
+      - Stairwells: smooth sloped BoxCollider ramps (25.4 deg) over visual steps.
+      - Furniture Props: auto-grounded to floor Y with local-space BoxColliders
+        computed from each prefab's combined MeshRenderer bounds. Decorative flat
+        items (papers, wall charts, curtains, clocks, overhead lights) omit
+        colliders so players and wheelchairs navigate smoothly.
+  * Custom URP Materials (Assets/_Project/Art/Materials/Hospital/):
+      - M_Hospital_FloorVCT.mat        : Checkered VCT hospital flooring
+      - M_Hospital_StairsConcrete.mat  : Concrete stairs, corner trims, fascia
+      - M_Hospital_Handrail.mat        : Stair dividers & 5F safety guardrails
+      - M_Hospital_SignPlaque.mat      : Dark slate backing for 3D TMP signs
+      - M_Hospital_DarkMetal.mat       : Lockers, shelves, racks, autoclaves
+      - M_Hospital_WoodDesk.mat        : Desks, reception & nurse counters
+      - M_Hospital_ServerLed.mat       : Emissive green monitor & server LEDs
+      - M_Hospital_DustyGlass.mat      : URP Transparent dusty hospital glass
+
+
+================================================================================
+SECTION D: TARGETED LAYOUT POLISH UPDATES (LATEST PASS)
+================================================================================
+
+1. 2ND FLOOR NURSE STATION ENCLOSED GLASS RECEPTION BOOTH
+--------------------------------------------------------------------------------
+- Enclosed both the North (Z = 10.0m) and South (Z = 6.0m) 4m counter openings
+  of Floor2_Hospital/Nurse_Station with full reception booth assemblies under
+  Nurse_Station/ReceptionEnclosure:
+  * Solid lower wooden reception wall bases (1.05m tall) topped with overhanging
+    0.46m-deep wooden counter sills.
+  * Dark steel perimeter window frames, transom bars, and dual vertical mullions
+    dividing each reception opening into 3 institutional panes flush with the
+    overhead lintel and side jambs (zero gaps).
+  * Semi-transparent dusty tinted glass panes using M_Hospital_DustyGlass.mat
+    (URP Lit Transparent, alpha = 0.30, pale greenish hospital tint) fitted with
+    solid BoxColliders so the interior nurse desk, chairs, and paperwork remain
+    visible through the glass while sealing the booth.
+  * Converted one West wall panel (X = 6.0m, Z = 6.0..8.0m) into a flush single
+    entrance doorway (Wall_Hall_Door + Door_Swing + DoorSwingController +
+    "NURSE STATION" overhead sign) and repositioned Nurse_FileCabinet_W so
+    players and wheelchairs can cleanly enter/exit the booth.
+
+2. 1ST–5TH FLOOR STAIRWELL WALL GAP SEALING & SIGNAGE ALIGNMENT
+--------------------------------------------------------------------------------
+- 1st Floor Stairwell (Floor1_Hospital/Stairs_1F_to_2F):
+  * Added full-height solid vertical end-cap pillar (StairEndCap_1F_Center) at
+    (12.00, 1.50, 12.00) plus divider connector sealing the exposed double-wall
+    edge between the Flight 1 entrance and the solid under-stair wall.
+  * Added solid outer jamb pillars (X = 10.0m, X = 14.0m) and an overhead
+    concrete header lintel (Y = 2.50..3.00m) over the Flight 1 entrance.
+  * Repositioned "1ST FLOOR - STAIRS" to (13.00, 2.15, 11.87) so the plaque
+    sits 100% flat against the solid corridor wall with zero overhang.
+- 2nd–5th Floor Stairwells (Floor2_Hospital..Floor5_Hospital):
+  * Added matching outer vertical jamb pillars (X = 10.0m & X = 14.0m), solid
+    4m-wide overhead concrete headers (Y = baseY + 2.50..3.00m) joining flush
+    into the inter-floor plenum beams, and center divider/5F guardrail corner
+    caps. Mounted "2ND FLOOR - STAIRS" through "5TH FLOOR - STAIRS" flat against
+    each solid overhead header with zero floating signs or gaps.
+
+3. SPACIOUS 4-PLAYER SPAWN ROOM (RM 101 — 8m x 8m, 4 BEDS & 4 SPAWN POINTS)
+--------------------------------------------------------------------------------
+- Expanded Floor1_Hospital/Rm_101_Spawn back to a spacious 8m x 8m footprint
+  (X = 0..8m, Z = 0..8m) so 4 players (including Wheelchair characters) can
+  spawn together in Solo or Multiplayer with a wide 7.8m x 2.9m open center
+  floor for effortless turning and movement.
+- Arranged 4 full hospital bed stations (MED_Bed_A_1 through MED_Bed_A_4:
+  2 along South wall facing North, 2 along North wall facing South) with
+  pillows, bedside nightstands, IV stands, overbed lights, privacy curtains,
+  radiator, wall chart, clock, and trash bin.
+- Added 4 collider-clear empty Transform spawn markers directly inside
+  Rm_101_Spawn for Multiplayer spawning readiness (all facing East toward the
+  flush Main Lobby doorway):
+    * SpawnPoint_1 : (2.00, 0.00, 3.25)
+    * SpawnPoint_2 : (5.40, 0.00, 3.25)  [Default Player rig spawn position]
+    * SpawnPoint_3 : (2.00, 0.00, 4.75)
+    * SpawnPoint_4 : (5.40, 0.00, 4.75)
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
