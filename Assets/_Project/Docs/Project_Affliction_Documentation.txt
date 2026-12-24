@@ -593,6 +593,80 @@ SECTION D: TARGETED LAYOUT POLISH UPDATES (LATEST PASS)
     * SpawnPoint_3 : (2.00, 0.00, 4.75)
     * SpawnPoint_4 : (5.40, 0.00, 4.75)
 
+
+================================================================================
+SECTION E: CONSOLIDATED FOLDER STRUCTURE, MODULAR AFFLICTIONS & FRAMELESS HUD
+================================================================================
+
+1. CONSOLIDATED SCRIPT FOLDER STRUCTURE (Assets/_Project/Scripts/)
+--------------------------------------------------------------------------------
+All C# scripts were migrated out of Assets/Scripts/ via AssetDatabase.MoveAsset
+(preserving all .meta GUIDs — verified 0 missing scripts in Menu.unity and
+Gameplay.unity), and the empty Assets/Scripts/ directory was removed:
+
+  Assets/_Project/Scripts/
+  ├── Player/
+  │   ├── PlayerMovement.cs          (Strict FPP WASD/MouseLook/Stamina Sprint)
+  │   ├── PlayerStats.cs             (Health 100 / Stamina 100, events, K/H debug)
+  │   ├── PlayerCharacterSpawner.cs  (.glb spawn, FPP body hide, affliction loader)
+  │   ├── WheelchairAnimator.cs      (Subtle chassis/wheel roll bob for Wheelchair)
+  │   └── FirstPersonController.cs   (Alternative InputActionAsset FPP controller)
+  ├── Afflictions/
+  │   ├── BaseAffliction.cs          (Abstract base component & baseline defaults)
+  │   ├── DeafAffliction.cs          (Index 0: AudioListener.volume = 0f, resets on destroy)
+  │   ├── WheelchairAffliction.cs    (Index 1: 0.55x walk/sprint speed, eye Y = 1.15m)
+  │   ├── MuteAffliction.cs          (Index 2: CanSpeak = false, permanently locks Mic)
+  │   └── BlindAffliction.cs         (Index 3: Full-screen black BlindOverlay below Pause)
+  ├── UI/
+  │   ├── HealthStaminaHUD.cs        (Frameless Top-Left 5 red Hearts + fading Bolt Stamina bar)
+  │   ├── MicHUD.cs                  (Frameless Bottom-Left floating Mic icon + [V] toggle)
+  │   ├── MapOverlayUI.cs            (Hidden by default; press 'M' for Floor Blueprint Map + room labels)
+  │   ├── MissionTrackerUI.cs        (Hidden by default; press 'Tab' for 15-step Mission Journal; 'P' debug)
+  │   └── PauseMenuController.cs     (Top layer ESC Pause Menu: Resume, Settings, Exit to Main Menu, Exit to Desktop)
+  ├── Menu/
+  │   ├── MainMenuManager.cs         (6-panel Menu navigation & 3D Preview Stage toggle)
+  │   ├── CharacterSelectController.cs (Live 3D character preview & PlayerPrefs persistence)
+  │   ├── CharacterTurntable.cs      (Smooth Y-axis turntable inspection)
+  │   ├── LobbyUIController.cs       (Mock Multiplayer Lobby & room code generator)
+  │   ├── SettingsUIController.cs    (Menu Volume, Sensitivity, Fullscreen -> PlayerPrefs)
+  │   ├── ShopUIController.cs        (Mock SHARDS currency & shop unlocks)
+  │   ├── MainMenuController.cs      (Standalone legacy single-panel button controller)
+  │   ├── MenuAtmosphereEffect.cs    (Menu camera sway & fluorescent flicker)
+  │   └── MenuButtonEffect.cs        (Horror button hover slide/color accent effect)
+  └── Environment/
+      ├── FlickeringLight.cs         (SteadyDim & FaultyFluorescent horror lights)
+      └── DoorSwingController.cs     (Hinge-based interactive doors, E-key + auto-open)
+
+2. GENERATED FRAMELESS UI SPRITE ICONS (Assets/_Project/Art/UI/Icons/)
+--------------------------------------------------------------------------------
+  - Icon_Heart_Full.png     (Crisp crimson-tintable full heart)
+  - Icon_Heart_Half.png     (Half heart variant)
+  - Icon_Heart_Empty.png    (Hollow dark heart outline backing smooth fill)
+  - Icon_Stamina_Bolt.png   (Lightning bolt icon beside frameless stamina bar)
+  - Icon_Mic_On.png         (Active microphone icon with sound wave arcs)
+  - Icon_Mic_Muted.png      (Dim grey muted microphone icon)
+  - Icon_Mic_Locked.png     (Crimson crossed-out locked microphone for Mute)
+
+3. FRAMELESS GAMEPLAY HUD LAYERING & CONTROLS (GameplayHUDCanvas, 1920x1080)
+--------------------------------------------------------------------------------
+  Layer 1 — HUD_Panel:
+    * Top-Left    : 5 frameless red Heart icons (20 HP/heart) + thin bolt Stamina bar
+                    (fades subtly when full; brightens when sprinting/regenerating).
+    * Bottom-Left : Minimalist floating Mic icon + tiny "[V]" label (green ON / grey MUTED / red LOCKED).
+    * Bottom-Right: Faint frameless hint "[TAB] Missions   [M] Map   [ESC] Menu".
+    * Center      : Minimalist crosshair dot (hidden when Paused).
+    * Hidden [M]  : Sleek semi-transparent dark 4:3 Hospital Blueprint Map (768x576 RT_Minimap)
+                    rendering ONLY the current floor with every room labeled directly on the map
+                    plus a live rotating player arrow marker.
+    * Hidden [Tab]: 15-step sequential Hospital Mission Journal (active step highlighted gold,
+                    completed steps green [X], future steps dimmed; debug key 'P' advances step).
+  Layer 2 — BlindOverlay:
+    * Solid black full-screen Image activated solely by BlindAffliction (Index 3), covering the
+      3D world and HUD_Panel while remaining strictly below PauseMenuPanel.
+  Layer 3 — PauseMenuPanel (Top Layer, ESC):
+    * Buttons: Resume, Settings (Volume & Mouse Sensitivity sliders saved to PlayerPrefs),
+      Exit to Main Menu (resets Time.timeScale=1 & AudioListener.volume=1), Exit to Desktop.
+
 ================================================================================
 END OF DOCUMENTATION
 ================================================================================

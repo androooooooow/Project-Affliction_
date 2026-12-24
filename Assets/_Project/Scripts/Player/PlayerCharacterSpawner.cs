@@ -1,12 +1,19 @@
+using System;
+using ProjectAffliction.Afflictions;
 using UnityEngine;
 
 namespace ProjectAffliction.Player
 {
     /// <summary>
-    /// Reads the selected character index from PlayerPrefs ("SelectedCharacterIndex")
-    /// on Start() and spawns the matching .glb character model as a child of the Player,
-    /// normalized to ~1.75m height with feet grounded at local Y = 0 and facing +Z.
+    /// Reads PlayerPrefs("SelectedCharacterIndex") on Start(), spawns and normalizes
+    /// the matching .glb character model under ModelRoot (hidden locally for strict FPP),
+    /// and attaches ONLY the matching BaseAffliction component:
+    ///   0 = SUBJECT 01 — DEAF        (DeafAffliction)
+    ///   1 = SUBJECT 02 — WHEELCHAIR  (WheelchairAffliction + WheelchairAnimator)
+    ///   2 = SUBJECT 03 — MUTE        (MuteAffliction)
+    ///   3 = SUBJECT 04 — BLIND       (BlindAffliction)
     /// </summary>
+    [DisallowMultipleComponent]
     public class PlayerCharacterSpawner : MonoBehaviour
     {
         public const string SelectedCharacterPrefKey = "SelectedCharacterIndex";
@@ -22,10 +29,29 @@ namespace ProjectAffliction.Player
         [SerializeField] private float targetHeight = 1.75f;
         [SerializeField] private int fallbackCharacterIndex = 0;
 
+        [Tooltip("Hides local player MeshRenderers/SkinnedMeshRenderers on spawn for strict First-Person Perspective.")]
+        [SerializeField] private bool hideLocalBodyInFirstPerson = true;
+
+        [Header("Affliction Integration")]
+        [SerializeField] private PlayerMovement playerMovement;
+        [SerializeField] private GameObject blindOverlay;
+
+        public event Action<BaseAffliction> OnAfflictionActivated;
+
         private GameObject _spawnedInstance;
         private Renderer[] _spawnedRenderers;
+        private BaseAffliction _activeAffliction;
 
         public GameObject SpawnedModel => _spawnedInstance;
+        public BaseAffliction ActiveAffliction => _activeAffliction;
+
+        private void Awake()
+        {
+            if (playerMovement == null)
+            {
+                playerMovement = GetComponent<PlayerMovement>();
+            }
+        }
 
         private void Start()
         {
@@ -75,7 +101,6 @@ namespace ProjectAffliction.Player
                 : 0f;
             _spawnedInstance.transform.localRotation = Quaternion.Euler(0f, yawOffset, 0f);
 
-            // Strip any colliders from the visual mesh so they do not interfere with CharacterController
             foreach (Collider col in _spawnedInstance.GetComponentsInChildren<Collider>(true))
             {
                 Destroy(col);
@@ -84,12 +109,10 @@ namespace ProjectAffliction.Player
             _spawnedRenderers = _spawnedInstance.GetComponentsInChildren<Renderer>(true);
             if (_spawnedRenderers.Length > 0)
             {
-                // Measure bounds in current orientation, scale purely by Y height so wide props (e.g. canes) do not shrink the character
                 Bounds rawBounds = CalculateCombinedBounds(_spawnedRenderers);
                 float scaleFactor = rawBounds.size.y > 0.001f ? targetHeight / rawBounds.size.y : 1f;
                 _spawnedInstance.transform.localScale = Vector3.one * scaleFactor;
 
-                // Re-measure after scaling and align X/Z center + ground feet at modelRoot Y = 0
                 Bounds scaledBounds = CalculateCombinedBounds(_spawnedRenderers);
                 Vector3 rootWorldPos = modelRoot.position;
                 Vector3 worldOffset = new Vector3(
@@ -100,7 +123,56 @@ namespace ProjectAffliction.Player
                 _spawnedInstance.transform.position += worldOffset;
             }
 
-            Debug.Log($"[PlayerCharacterSpawner] Spawned character index {clampedIndex} ('{prefab.name}') normalized to height {targetHeight:F2}m, yawOffset={yawOffset}°.");
+            if (hideLocalBodyInFirstPerson)
+            {
+                SetModelVisible(false);
+            }
+
+            ActivateMatchingAffliction(clampedIndex);
+
+            Debug.Log($"[PlayerCharacterSpawner] Spawned index {clampedIndex} ('{prefab.name}') | Affliction={_activeAffliction?.AfflictionName} | HiddenInFPP={hideLocalBodyInFirstPerson}.");
+        }
+
+        private void ActivateMatchingAffliction(int characterIndex)
+        {
+            // Remove any previously attached BaseAffliction or WheelchairAnimator components
+            foreach (BaseAffliction old in GetComponents<BaseAffliction>())
+            {
+                old.Cleanup();
+                Destroy(old);
+            }
+
+            var oldWheelAnim = GetComponent<WheelchairAnimator>();
+            if (oldWheelAnim != null && characterIndex != 1)
+            {
+                Destroy(oldWheelAnim);
+            }
+
+            // Exact verified index mapping from CharacterSelectController.cs:
+            // 0 = DEAF, 1 = WHEELCHAIR, 2 = MUTE, 3 = BLIND
+            switch (characterIndex)
+            {
+                case 0:
+                    _activeAffliction = gameObject.AddComponent<DeafAffliction>();
+                    break;
+                case 1:
+                    _activeAffliction = gameObject.AddComponent<WheelchairAffliction>();
+                    var wheelAnim = GetComponent<WheelchairAnimator>() ?? gameObject.AddComponent<WheelchairAnimator>();
+                    if (_spawnedInstance != null) wheelAnim.BindVisual(_spawnedInstance.transform);
+                    break;
+                case 2:
+                    _activeAffliction = gameObject.AddComponent<MuteAffliction>();
+                    break;
+                case 3:
+                    _activeAffliction = gameObject.AddComponent<BlindAffliction>();
+                    break;
+                default:
+                    _activeAffliction = gameObject.AddComponent<DeafAffliction>();
+                    break;
+            }
+
+            _activeAffliction.Apply(playerMovement, blindOverlay);
+            OnAfflictionActivated?.Invoke(_activeAffliction);
         }
 
         public void SetModelVisible(bool visible)
